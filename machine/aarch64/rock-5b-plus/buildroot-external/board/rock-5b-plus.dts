@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Radxa ROCK 5B+ under QEMU, with a single CPU and an initramfs.
+/dts-v1/;
+
+/ {
+	model = "Radxa ROCK 5B+";
+	compatible = "radxa,rock-5b-plus", "rockchip,rk3588";
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	aliases { serial2 = &uart2; };
+
+	chosen { stdout-path = "serial2:1500000n8"; };
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a55";
+			reg = <0>;
+			enable-method = "psci";
+		};
+	};
+
+	memory@200000 {
+		device_type = "memory";
+		reg = <0 0x00200000 0 0x40000000>;
+	};
+
+	psci { compatible = "arm,psci-1.0", "arm,psci-0.2"; method = "smc"; };
+
+	gic: interrupt-controller@fe600000 {
+		compatible = "arm,gic-v3";
+		reg = <0 0xfe600000 0 0x10000>, <0 0xfe680000 0 0x100000>;
+		#address-cells = <0>;
+		#interrupt-cells = <4>;
+		interrupt-controller;
+		interrupts = <1 9 4 0>;
+		dma-noncoherent;
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <1 13 4 0>, <1 14 4 0>, <1 11 4 0>,
+			     <1 10 4 0>, <1 12 4 0>;
+		clock-frequency = <24000000>;
+		always-on;
+	};
+
+	uart2: serial@feb50000 {
+		compatible = "rockchip,rk3588-uart", "snps,dw-apb-uart", "ns16550a";
+		reg = <0 0xfeb50000 0 0x100>;
+		interrupts = <0 333 4 0>;
+		reg-shift = <2>;
+		reg-io-width = <4>;
+		clock-frequency = <24000000>;
+		current-speed = <1500000>;
+	};
+};
