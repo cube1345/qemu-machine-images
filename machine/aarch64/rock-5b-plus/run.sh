@@ -31,7 +31,6 @@ case "${MACHINE_IMAGE_BOOT_MODE}" in
         ;;
     firmware)
         boot_arguments=(
-            -machine firmware-bootargs=clk_ignore_unused
             -drive "if=sd,index=0,file=${MACHINE_IMAGE_DIR}/rock-5b-plus-linux.raw,format=raw,snapshot=on"
         )
         ;;
